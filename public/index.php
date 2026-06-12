@@ -17,9 +17,9 @@ use Dotenv\Dotenv;
 use Bramus\Router\Router;
 use App\Config\Database;
 
-// Carregar variáveis de ambiente
+// Carregar variáveis de ambiente (safeLoad não quebra se o .env não existir)
 $dotenv = Dotenv::createImmutable(__DIR__ . '/../');
-$dotenv->load();
+$dotenv->safeLoad();
 
 // Inicializar Roteador
 $router = new Router();

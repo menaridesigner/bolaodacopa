@@ -24,13 +24,17 @@ COPY . .
 # Instalar Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# Instalar dependências (sem as de desenvolvimento)
+# Instalar dependências
 RUN composer install --no-dev --optimize-autoloader
 
-# Ajustar permissões para o usuário www-data do Nginx/PHP-FPM
-RUN chown -R www-data:www-data /var/www/html
+# Ajustar permissões para www-data e diretórios do Nginx
+RUN chown -R www-data:www-data /var/www/html \
+    && chown -R www-data:www-data /var/lib/nginx \
+    && chown -R www-data:www-data /var/log/nginx \
+    && mkdir -p /var/run/nginx \
+    && chown -R www-data:www-data /var/run/nginx
 
-# Script de inicialização customizado
+# Script de inicialização robusto
 RUN printf "#!/bin/sh\nphp-fpm -D\nnginx -g 'daemon off;'\n" > /start.sh
 RUN chmod +x /start.sh
 
