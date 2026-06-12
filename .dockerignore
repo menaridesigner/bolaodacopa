@@ -3,7 +3,6 @@ vendor/
 .git
 .gitignore
 plans/
-/docker
 Dockerfile
 .dockerignore
 composer.phar
