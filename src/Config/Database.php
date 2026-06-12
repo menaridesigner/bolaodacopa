@@ -4,11 +4,6 @@ namespace App\Config;
 
 use PDO;
 use PDOException;
-use Dotenv\Dotenv;
-
-// Carregar variáveis de ambiente (mantido aqui para garantir que o dotenv seja carregado quando necessário)
-$dotenv = Dotenv::createImmutable(__DIR__ . '/../../');
-$dotenv->load();
 
 class Database {
     private static $instance = null;
