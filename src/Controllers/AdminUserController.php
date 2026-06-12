@@ -69,8 +69,21 @@ class AdminUserController {
         }
 
         $pdo = Database::getConnection();
-        $stmt = $pdo->prepare("DELETE FROM usuarios WHERE id = ?");
-        $stmt->execute([(int)$id]);
+        
+        // Iniciar transação para garantir integridade
+        $pdo->beginTransaction();
+        try {
+            // Excluir dependências
+            $pdo->prepare("DELETE FROM palpites WHERE usuario_id = ?")->execute([(int)$id]);
+            $pdo->prepare("DELETE FROM pontuacoes WHERE usuario_id = ?")->execute([(int)$id]);
+            // Excluir usuário
+            $pdo->prepare("DELETE FROM usuarios WHERE id = ?")->execute([(int)$id]);
+            
+            $pdo->commit();
+        } catch (\Exception $e) {
+            $pdo->rollBack();
+            // Lidar com erro (opcional: exibir mensagem)
+        }
 
         header('Location: /admin/usuarios');
         exit;
