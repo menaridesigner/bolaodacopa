@@ -1,6 +1,7 @@
 <?php
 use App\Models\Pontuacao;
 $ranking = Pontuacao::getRanking(100); 
+?>
 <div class="mt-4 animate-in max-w-5xl mx-auto px-4 lg:px-0">
     <!-- Header Alinhado Mobile/Tablet -->
     <div class="flex items-center justify-between mb-8 h-16 overflow-hidden">
