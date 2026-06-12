@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Middleware\AdminMiddleware;
+use App\Helpers\View;
+use App\Config\Database;
+use App\Services\CalculoPontuacaoService;
+
+class AdminGameController {
+    public function index() {
+        AdminMiddleware::handle();
+        $pdo = Database::getConnection();
+        $stmt = $pdo->query("
+            SELECT j.*, f.nome as fase_nome,
+                   s1.nome as selecao_a_nome, s1.codigo_iso as selecao_a_iso,
+                   s2.nome as selecao_b_nome, s2.codigo_iso as selecao_b_iso
+            FROM jogos j 
+            JOIN selecoes s1 ON j.selecao_a_id = s1.id 
+            JOIN selecoes s2 ON j.selecao_b_id = s2.id 
+            JOIN fases f ON j.fase_id = f.id
+            ORDER BY j.data_hora DESC
+        ");
+        
+        View::render('admin/jogos/lista', [
+            'jogos' => $stmt->fetchAll(),
+            'title' => 'Gerenciar Jogos - Admin'
+        ]);
+    }
+
+    public function create() {
+        AdminMiddleware::handle();
+        $pdo = Database::getConnection();
+        View::render('admin/jogos/form', [
+            'selecoes' => $pdo->query("SELECT id, nome FROM selecoes WHERE ativo = TRUE")->fetchAll(),
+            'fases' => $pdo->query("SELECT * FROM fases ORDER BY ordem")->fetchAll(),
+            'title' => 'Novo Jogo - Admin'
+        ]);
+    }
+
+    public function store() {
+        AdminMiddleware::handle();
+        $pdo = Database::getConnection();
+        $stmt = $pdo->prepare("INSERT INTO jogos (fase_id, selecao_a_id, selecao_b_id, data_hora, estadio, cidade) VALUES (?, ?, ?, ?, ?, ?)");
+        $stmt->execute([$_POST['fase_id'], $_POST['selecao_a_id'], $_POST['selecao_b_id'], $_POST['data_hora'], $_POST['estadio'], $_POST['cidade']]);
+        header('Location: /admin/jogos');
+    }
+
+    public function edit($id) {
+        AdminMiddleware::handle();
+        $pdo = Database::getConnection();
+        $jogo = $pdo->prepare("SELECT * FROM jogos WHERE id = ?");
+        $jogo->execute([(int)$id]);
+        
+        View::render('admin/jogos/form', [
+            'jogo' => $jogo->fetch(),
+            'selecoes' => $pdo->query("SELECT id, nome FROM selecoes WHERE ativo = TRUE")->fetchAll(),
+            'fases' => $pdo->query("SELECT * FROM fases ORDER BY ordem")->fetchAll(),
+            'title' => 'Editar Jogo - Admin'
+        ]);
+    }
+
+    public function update($id) {
+        AdminMiddleware::handle();
+        $pdo = Database::getConnection();
+        
+        $golsA = $_POST['gols_a'] !== '' ? (int)$_POST['gols_a'] : null;
+        $golsB = $_POST['gols_b'] !== '' ? (int)$_POST['gols_b'] : null;
+        $status = $_POST['status'];
+
+        $stmt = $pdo->prepare("UPDATE jogos SET gols_a = ?, gols_b = ?, status = ? WHERE id = ?");
+        $stmt->execute([$golsA, $golsB, $status, (int)$id]);
+
+        // Se o jogo foi encerrado, processar pontuações
+        if ($status === 'encerrado' && $golsA !== null && $golsB !== null) {
+            $palpites = $pdo->prepare("SELECT * FROM palpites WHERE jogo_id = ? AND processado = FALSE");
+            $palpites->execute([(int)$id]);
+
+            foreach ($palpites as $p) {
+                $pontos = CalculoPontuacaoService::calcular($golsA, $golsB, $p['gols_a'], $p['gols_b']);
+                
+                // Atualiza pontos do palpite
+                $updateP = $pdo->prepare("UPDATE palpites SET pontos_ganhos = ?, processado = TRUE WHERE id = ?");
+                $updateP->execute([$pontos, $p['id']]);
+
+                // Atualiza pontuação total do usuário (permitindo valores negativos)
+                $updateU = $pdo->prepare("UPDATE pontuacoes SET pts_resultados = pts_resultados + ? WHERE usuario_id = ?");
+                $updateU->execute([$pontos, $p['usuario_id']]);
+            }
+        }
+
+        header('Location: /admin/jogos');
+    }
+
+    public function delete($id) {
+        AdminMiddleware::handle();
+        $pdo = Database::getConnection();
+        $pdo->prepare("DELETE FROM jogos WHERE id = ?")->execute([(int)$id]);
+        header('Location: /admin/jogos');
+    }
+}
