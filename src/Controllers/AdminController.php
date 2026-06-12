@@ -25,7 +25,8 @@ class AdminController {
             FROM jogos j 
             JOIN selecoes s1 ON j.selecao_a_id = s1.id 
             JOIN selecoes s2 ON j.selecao_b_id = s2.id 
-            WHERE DATE(j.data_hora) = CURRENT_DATE 
+            WHERE j.data_hora AT TIME ZONE 'UTC' AT TIME ZONE 'America/Sao_Paulo' >= CURRENT_DATE 
+              AND j.data_hora AT TIME ZONE 'UTC' AT TIME ZONE 'America/Sao_Paulo' < CURRENT_DATE + INTERVAL '1 day'
             ORDER BY j.data_hora ASC
         ")->fetchAll();
 
