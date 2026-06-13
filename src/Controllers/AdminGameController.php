@@ -19,7 +19,7 @@ class AdminGameController {
             JOIN selecoes s1 ON j.selecao_a_id = s1.id 
             JOIN selecoes s2 ON j.selecao_b_id = s2.id 
             JOIN fases f ON j.fase_id = f.id
-            ORDER BY j.data_hora DESC
+            ORDER BY j.data_hora ASC
         ");
         
         View::render('admin/jogos/lista', [
