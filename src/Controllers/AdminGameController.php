@@ -41,8 +41,8 @@ class AdminGameController {
     public function store() {
         AdminMiddleware::handle();
         $pdo = Database::getConnection();
-        $stmt = $pdo->prepare("INSERT INTO jogos (fase_id, selecao_a_id, selecao_b_id, data_hora, estadio, cidade) VALUES (?, ?, ?, ?, ?, ?)");
-        $stmt->execute([$_POST['fase_id'], $_POST['selecao_a_id'], $_POST['selecao_b_id'], $_POST['data_hora'], $_POST['estadio'], $_POST['cidade']]);
+        $stmt = $pdo->prepare("INSERT INTO jogos (fase_id, selecao_a_id, selecao_b_id, data_hora, estadio, cidade, rodada) VALUES (?, ?, ?, ?, ?, ?, ?)");
+        $stmt->execute([$_POST['fase_id'], $_POST['selecao_a_id'], $_POST['selecao_b_id'], $_POST['data_hora'], $_POST['estadio'], $_POST['cidade'], (int)$_POST['rodada']]);
         header('Location: /admin/jogos');
     }
 
@@ -67,9 +67,10 @@ class AdminGameController {
         $golsA = $_POST['gols_a'] !== '' ? (int)$_POST['gols_a'] : null;
         $golsB = $_POST['gols_b'] !== '' ? (int)$_POST['gols_b'] : null;
         $status = $_POST['status'];
+        $rodada = (int)$_POST['rodada'];
 
-        $stmt = $pdo->prepare("UPDATE jogos SET gols_a = ?, gols_b = ?, status = ? WHERE id = ?");
-        $stmt->execute([$golsA, $golsB, $status, (int)$id]);
+        $stmt = $pdo->prepare("UPDATE jogos SET gols_a = ?, gols_b = ?, status = ?, rodada = ? WHERE id = ?");
+        $stmt->execute([$golsA, $golsB, $status, $rodada, (int)$id]);
 
         // Se o jogo foi encerrado, processar pontuações
         if ($status === 'encerrado' && $golsA !== null && $golsB !== null) {

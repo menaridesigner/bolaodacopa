@@ -36,6 +36,15 @@
             </div>
 
             <div>
+                <label class="block text-text-muted text-xs uppercase tracking-wider mb-2">Rodada</label>
+                <select name="rodada" class="w-full bg-[#1A2C38] border border-white/10 rounded-lg p-3 text-white focus:border-primary transition outline-none" required>
+                    <?php for($i=1; $i<=3; $i++): ?>
+                        <option value="<?= $i ?>" <?= (isset($jogo) && $jogo['rodada'] == $i) ? 'selected' : '' ?>><?= $i ?>ª Rodada</option>
+                    <?php endfor; ?>
+                </select>
+            </div>
+
+            <div>
                 <label class="block text-text-muted text-xs uppercase tracking-wider mb-2">Data/Hora</label>
                 <input type="datetime-local" name="data_hora" value="<?= isset($jogo) ? date('Y-m-d\TH:i', strtotime($jogo['data_hora'])) : '' ?>" 
                        class="w-full bg-[#1A2C38] border border-white/10 rounded-lg p-3 text-white focus:border-primary transition outline-none" required>

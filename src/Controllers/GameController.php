@@ -43,7 +43,6 @@ class GameController {
         $user = AuthMiddleware::handle();
         $pdo = Database::getConnection();
         
-        // Agrupar jogos por fase/rodada
         $stmt = $pdo->prepare("
             SELECT j.*, s1.nome as selecao_a_nome, s1.codigo_iso as selecao_a_iso,
                    s2.nome as selecao_b_nome, s2.codigo_iso as selecao_b_iso, f.nome as fase_nome,
@@ -52,20 +51,19 @@ class GameController {
             JOIN selecoes s1 ON j.selecao_a_id = s1.id
             JOIN selecoes s2 ON j.selecao_b_id = s2.id
             JOIN fases f ON j.fase_id = f.id
-            ORDER BY f.ordem ASC, 
-                     CASE WHEN j.status = 'encerrado' THEN 1 ELSE 0 END ASC, 
-                     j.data_hora ASC
+            ORDER BY f.ordem ASC, j.rodada ASC, j.data_hora ASC
         ");
         $stmt->execute([$user['id']]);
         $jogos = $stmt->fetchAll();
         
-        $jogosPorFase = [];
+        $jogosAgrupados = [];
         foreach ($jogos as $j) {
-            $jogosPorFase[$j['fase_nome']][] = $j;
+            $chave = $j['fase_nome'] . " - " . $j['rodada'] . "ª Rodada";
+            $jogosAgrupados[$chave][] = $j;
         }
         
         View::render('user/jogos', [
-            'jogosPorFase' => $jogosPorFase,
+            'jogosPorFase' => $jogosAgrupados,
             'title' => 'Todos os Jogos'
         ]);
     }

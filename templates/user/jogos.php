@@ -33,10 +33,10 @@ if (!function_exists('formatarLocal')) {
     </div>
 
     <div class="space-y-8">
-        <?php foreach ($jogosPorFase as $fase => $jogos): ?>
+        <?php foreach ($jogosPorFase as $tituloGrupo => $jogos): ?>
             <div class="bg-transparent rounded-xl overflow-hidden">
                 <button class="w-full flex justify-between items-center p-6 bg-slate-800 hover:bg-slate-700 transition rounded-xl mb-4 border border-white/5" onclick="toggleFase(this)">
-                    <h3 class="font-heading text-2xl text-primary"><?= htmlspecialchars($fase) ?> - 1ª Rodada</h3>
+                    <h3 class="font-heading text-2xl text-primary"><?= htmlspecialchars($tituloGrupo) ?></h3>
                     <span class="text-white">▼</span>
                 </button>
                 <div class="fase-content space-y-6">
