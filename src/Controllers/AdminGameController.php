@@ -95,7 +95,21 @@ class AdminGameController {
     public function delete($id) {
         AdminMiddleware::handle();
         $pdo = Database::getConnection();
-        $pdo->prepare("DELETE FROM jogos WHERE id = ?")->execute([(int)$id]);
+        
+        $pdo->beginTransaction();
+        try {
+            // Remover gols registrados para este jogo
+            $pdo->prepare("DELETE FROM gols_jogo WHERE jogo_id = ?")->execute([(int)$id]);
+            // Remover palpites para este jogo
+            $pdo->prepare("DELETE FROM palpites WHERE jogo_id = ?")->execute([(int)$id]);
+            // Remover o jogo
+            $pdo->prepare("DELETE FROM jogos WHERE id = ?")->execute([(int)$id]);
+            
+            $pdo->commit();
+        } catch (\Exception $e) {
+            $pdo->rollBack();
+        }
+
         header('Location: /admin/jogos');
     }
 }

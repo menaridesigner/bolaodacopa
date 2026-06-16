@@ -69,6 +69,7 @@ $router->get('/admin/jogos/editar/(\d+)', 'AdminGameController@edit');
 $router->post('/admin/jogos/editar/(\d+)', 'AdminGameController@update');
 $router->post('/admin/jogos/excluir/(\d+)', 'AdminGameController@delete');
 $router->get('/admin/configuracoes', 'AdminConfigController@index');
+
 $router->post('/admin/configuracoes/atualizar', 'AdminConfigController@update');
 $router->get('/admin/ranking', 'AdminRankingController@index');
 $router->get('/admin', 'AdminController@index');

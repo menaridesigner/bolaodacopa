@@ -49,11 +49,19 @@
                                 <span class="px-2 py-0.5 rounded text-[8px] md:text-[10px] font-bold tracking-widest <?= $j['status'] === 'encerrado' ? 'bg-green-500/20 text-green-500' : 'bg-yellow-500/20 text-yellow-500' ?>">
                                     <?= strtoupper($j['status']) ?>
                                 </span>
-                                <a href="/admin/jogos/editar/<?= $j['id'] ?>" class="p-2 bg-slate-800 hover:bg-primary/20 text-white hover:text-primary rounded transition">
-                                    <span class="material-symbols-outlined text-xs md:text-sm">edit</span>
-                                </a>
+                                <div class="flex gap-2">
+                                    <a href="/admin/jogos/editar/<?= $j['id'] ?>" class="p-2 bg-slate-800 hover:bg-primary/20 text-white hover:text-primary rounded transition shadow-sm">
+                                        <span class="material-symbols-outlined text-xs md:text-sm">edit</span>
+                                    </a>
+                                    <form method="POST" action="/admin/jogos/excluir/<?= $j['id'] ?>" onsubmit="return confirm('Excluir jogo permanentemente?');">
+                                        <button type="submit" class="p-2 bg-slate-800 hover:bg-red-500/20 text-white hover:text-red-500 rounded transition shadow-sm">
+                                            <span class="material-symbols-outlined text-xs md:text-sm">delete</span>
+                                        </button>
+                                    </form>
+                                </div>
                             </div>
                         </td>
+
                     </tr>
                 <?php endforeach; ?>
             </tbody>
