@@ -24,6 +24,9 @@ $currentPath = $_SERVER['REQUEST_URI'];
         <a href="/jogos" class="flex items-center gap-3 p-3 rounded-sm hover:bg-primary/10 hover:text-primary transition <?= $currentPath === '/jogos' ? 'bg-primary/10 text-primary' : 'text-text-muted' ?>">
             <span class="material-symbols-outlined">sports_soccer</span> <span class="sidebar-text">Jogos</span>
         </a>
+        <a href="/classificacao" class="flex items-center gap-3 p-3 rounded-sm hover:bg-primary/10 hover:text-primary transition <?= $currentPath === '/classificacao' ? 'bg-primary/10 text-primary' : 'text-text-muted' ?>">
+            <span class="material-symbols-outlined">table_chart</span> <span class="sidebar-text">Classificação</span>
+        </a>
         <a href="/ranking" class="flex items-center gap-3 p-3 rounded-sm hover:bg-primary/10 hover:text-primary transition <?= $currentPath === '/ranking' ? 'bg-primary/10 text-primary' : 'text-text-muted' ?>">
             <span class="material-symbols-outlined">leaderboard</span> <span class="sidebar-text">Ranking</span>
         </a>
