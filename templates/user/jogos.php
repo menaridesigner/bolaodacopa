@@ -33,21 +33,14 @@ if (!function_exists('formatarLocal')) {
     </div>
 
     <div class="space-y-8">
-        <?php 
-        $count = 0;
-        foreach ($jogosPorFase as $tituloGrupo => $jogosRodada): 
-            $count++;
-            // Abre o primeiro bloco por padrão, fecha os outros
-            $isHidden = ($count > 1) ? 'hidden' : '';
-            $icon = ($count > 1) ? '▲' : '▼';
-        ?>
-            <div class="bg-transparent rounded-xl overflow-hidden border border-white/5 mb-4">
-                <button class="w-full flex justify-between items-center p-6 bg-slate-800 hover:bg-slate-700 transition" onclick="toggleFase(this)">
-                    <h3 class="font-heading text-2xl text-primary uppercase"><?= htmlspecialchars($tituloGrupo) ?></h3>
-                    <span class="text-white text-2xl arrow-icon"><?= $icon ?></span>
+        <?php foreach ($jogosPorFase as $tituloGrupo => $jogos): ?>
+            <div class="bg-transparent rounded-xl overflow-hidden">
+                <button class="w-full flex justify-between items-center p-6 bg-slate-800 hover:bg-slate-700 transition rounded-xl mb-4 border border-white/5" onclick="toggleFase(this)">
+                    <h3 class="font-heading text-2xl text-primary"><?= htmlspecialchars($tituloGrupo) ?></h3>
+                    <span class="text-white">▼</span>
                 </button>
-                <div class="fase-content <?= $isHidden ?> p-4 space-y-6 bg-slate-900/30">
-                    <?php foreach ($jogosRodada as $j): ?>
+                <div class="fase-content space-y-6">
+                    <?php foreach ($jogos as $j): ?>
                         <?php 
                             $podePalpitar = \App\Services\PalpiteService::podePalpitar($j['id']);
                             $segundos = \App\Services\PalpiteService::segundosRestantes($j['data_hora']);
@@ -73,12 +66,12 @@ if (!function_exists('formatarLocal')) {
                                     <div class="text-gray-400 text-[10px] font-semibold uppercase tracking-widest mt-1"><?= formatarLocal(htmlspecialchars($j['cidade'])) ?></div>
                                 </section>
 
-                                <!-- Times e Confronto -->
+                                <!-- Times e Confronto (Grid 5 colunas centralizado) -->
                                 <section class="grid grid-cols-[1fr_auto_auto_auto_1fr] items-center gap-2">
                                     <div class="flex items-center justify-end gap-2 min-w-0 text-right">
                                         <span class="font-bold text-xs md:text-sm text-white leading-tight"><?= htmlspecialchars($j['selecao_a_nome']) ?></span>
                                     </div>
-                                    <img src="https://flagcdn.com/w40/<?= strtolower($j['selecao_a_iso']) ?>.png" class="w-8 h-6 md:w-10 md:h-7 rounded shadow-lg object-cover ml-2">
+                                    <img src="https://flagcdn.com/w40/<?= strtolower($j['selecao_a_iso']) ?>.png" class="w-10 h-7 rounded shadow-lg object-cover ml-2">
                                     
                                     <div class="font-heading text-lg text-primary text-center w-[80px]">
                                         <?php if ($j['status'] === 'encerrado'): ?>
@@ -97,9 +90,15 @@ if (!function_exists('formatarLocal')) {
                                 <!-- Ação -->
                                 <section class="text-center md:text-right mt-4 md:mt-0">
                                     <?php if ($podePalpitar): ?>
-                                        <a href="/palpitar/<?= $j['id'] ?>" class="inline-block bg-[#00C853] hover:bg-green-500 text-white font-bold py-2.5 px-6 rounded-lg text-sm transition-colors duration-200 uppercase tracking-wider shadow-md">
-                                            PALPITAR
-                                        </a>
+                                        <?php if ($j['ja_palpitou']): ?>
+                                            <a href="/palpitar/<?= $j['id'] ?>" class="inline-block bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2.5 px-6 rounded-lg text-sm transition-colors duration-200 uppercase tracking-wider shadow-md">
+                                                EDITAR PALPITE
+                                            </a>
+                                        <?php else: ?>
+                                            <a href="/palpitar/<?= $j['id'] ?>" class="inline-block bg-[#00C853] hover:bg-green-500 text-white font-bold py-2.5 px-6 rounded-lg text-sm transition-colors duration-200 uppercase tracking-wider shadow-md">
+                                                PALPITAR
+                                            </a>
+                                        <?php endif; ?>
                                     <?php else: ?>
                                         <span class="text-gray-600 text-sm font-bold uppercase opacity-60 tracking-wider">PALPITE ENCERRADO</span>
                                     <?php endif; ?>
@@ -116,9 +115,8 @@ if (!function_exists('formatarLocal')) {
 <script>
     function toggleFase(btn) {
         const content = btn.nextElementSibling;
-        const icon = btn.querySelector('.arrow-icon');
         content.classList.toggle('hidden');
-        icon.textContent = content.classList.contains('hidden') ? '▲' : '▼';
+        btn.querySelector('span').textContent = content.classList.contains('hidden') ? '▲' : '▼';
     }
 
     function updateCountdowns() {

@@ -30,9 +30,6 @@ $currentPath = $_SERVER['REQUEST_URI'];
         <a href="/admin/usuarios" class="flex items-center gap-3 p-3 rounded-sm hover:bg-primary/10 hover:text-primary transition <?= strpos($currentPath, '/admin/usuarios') === 0 ? 'bg-primary/10 text-primary' : 'text-text-muted' ?>">
             <span class="material-symbols-outlined">group</span> <span class="sidebar-text">Usuários</span>
         </a>
-        <a href="/admin/classificacao" class="flex items-center gap-3 p-3 rounded-sm hover:bg-primary/10 hover:text-primary transition <?= $currentPath === '/admin/classificacao' ? 'bg-primary/10 text-primary' : 'text-text-muted' ?>">
-            <span class="material-symbols-outlined">table_chart</span> <span class="sidebar-text">Classificação</span>
-        </a>
         <a href="/admin/ranking" class="flex items-center gap-3 p-3 rounded-sm hover:bg-primary/10 hover:text-primary transition <?= strpos($currentPath, '/admin/ranking') === 0 ? 'bg-primary/10 text-primary' : 'text-text-muted' ?>">
             <span class="material-symbols-outlined">leaderboard</span> <span class="sidebar-text">Ranking</span>
         </a>

@@ -31,7 +31,6 @@ $router->setNamespace('\App\Controllers');
 $router->get('/', 'GameController@index');
 $router->get('/jogos', 'GameController@listAll');
 $router->get('/ranking', 'RankingController@index');
-$router->get('/classificacao', 'StandingController@index');
 $router->get('/palpitar/(\d+)', 'GameController@showPalpite');
 $router->post('/palpitar/(\d+)', 'GameController@salvarPalpite');
 
@@ -69,7 +68,6 @@ $router->post('/admin/jogos/novo', 'AdminGameController@store');
 $router->get('/admin/jogos/editar/(\d+)', 'AdminGameController@edit');
 $router->post('/admin/jogos/editar/(\d+)', 'AdminGameController@update');
 $router->post('/admin/jogos/excluir/(\d+)', 'AdminGameController@delete');
-$router->get('/admin/classificacao', 'StandingController@adminIndex');
 $router->get('/admin/configuracoes', 'AdminConfigController@index');
 
 $router->post('/admin/configuracoes/atualizar', 'AdminConfigController@update');
