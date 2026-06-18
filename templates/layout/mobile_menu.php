@@ -5,14 +5,14 @@ $user = $isLoggedIn ? \App\Models\User::findById($_SESSION['user_id']) : null;
 $currentPath = $_SERVER['REQUEST_URI'];
 $isAdminPath = strpos($currentPath, '/admin') === 0;
 ?>
-<!-- Botão Hamburguer (Agora Relative para alinhamento Flex) -->
+<!-- Botão Hamburguer -->
 <button id="mobile-menu-toggle" class="lg:hidden text-white transition relative z-[100] flex items-center justify-center w-12 h-12">
     <span class="material-symbols-outlined text-4xl">menu</span>
 </button>
 
 <!-- Overlay do Menu Mobile -->
 <div id="mobile-menu" class="hidden fixed inset-0 bg-[#162636] z-[90] flex flex-col">
-    <!-- Header Interno (Alinhamento de Precisão com o Botão X) -->
+    <!-- Header Interno -->
     <div class="flex items-center justify-between px-6 h-16 border-b border-white/10 shrink-0 mt-4">
         <a href="/" class="text-xl font-bold text-primary flex items-center gap-2 font-heading">
             <span class="material-symbols-outlined text-2xl">sports_soccer</span> 
@@ -35,10 +35,13 @@ $isAdminPath = strpos($currentPath, '/admin') === 0;
             <a href="/admin/usuarios" class="flex items-center gap-3 p-3 rounded-sm hover:bg-primary/10 hover:text-primary transition <?= strpos($currentPath, '/admin/usuarios') === 0 ? 'bg-primary/10 text-primary' : 'text-text-muted' ?>">
                 <span class="material-symbols-outlined">group</span> <span>Usuários</span>
             </a>
+            <a href="/admin/classificacao" class="flex items-center gap-3 p-3 rounded-sm hover:bg-primary/10 hover:text-primary transition <?= $currentPath === '/admin/classificacao' ? 'bg-primary/10 text-primary' : 'text-text-muted' ?>">
+                <span class="material-symbols-outlined">table_chart</span> <span>Classificação</span>
+            </a>
             <a href="/admin/ranking" class="flex items-center gap-3 p-3 rounded-sm hover:bg-primary/10 hover:text-primary transition <?= strpos($currentPath, '/admin/ranking') === 0 ? 'bg-primary/10 text-primary' : 'text-text-muted' ?>">
                 <span class="material-symbols-outlined">leaderboard</span> <span>Ranking</span>
             </a>
-            <a href="/admin/configuracoes" class="flex items-center gap-3 p-3 rounded-sm hover:bg-primary/10 hover:text-primary transition <?= $currentPath === '/admin/configuracoes' ? 'bg-primary/10 text-primary' : 'text-text-muted' ?>">
+            <a href="/admin/configuracoes" class="flex items-center gap-3 p-3 rounded-sm hover:bg-primary/10 hover:text-primary transition <?= strpos($currentPath, '/admin/configuracoes') === 0 ? 'bg-primary/10 text-primary' : 'text-text-muted' ?>">
                 <span class="material-symbols-outlined">settings</span> <span>Configurações</span>
             </a>
         <?php else: ?>
@@ -47,6 +50,9 @@ $isAdminPath = strpos($currentPath, '/admin') === 0;
             </a>
             <a href="/jogos" class="flex items-center gap-3 p-3 rounded-sm hover:bg-primary/10 hover:text-primary transition <?= $currentPath === '/jogos' ? 'bg-primary/10 text-primary' : 'text-text-muted' ?>">
                 <span class="material-symbols-outlined">sports_soccer</span> <span>Jogos</span>
+            </a>
+            <a href="/classificacao" class="flex items-center gap-3 p-3 rounded-sm hover:bg-primary/10 hover:text-primary transition <?= $currentPath === '/classificacao' ? 'bg-primary/10 text-primary' : 'text-text-muted' ?>">
+                <span class="material-symbols-outlined">table_chart</span> <span>Classificação</span>
             </a>
             <a href="/ranking" class="flex items-center gap-3 p-3 rounded-sm hover:bg-primary/10 hover:text-primary transition <?= $currentPath === '/ranking' ? 'bg-primary/10 text-primary' : 'text-text-muted' ?>">
                 <span class="material-symbols-outlined">leaderboard</span> <span>Ranking</span>
@@ -85,7 +91,7 @@ $isAdminPath = strpos($currentPath, '/admin') === 0;
                 if (isHidden) {
                     menu.classList.remove('hidden');
                     toggle.querySelector('.material-symbols-outlined').innerText = 'close';
-                    toggle.classList.add('fixed', 'top-6', 'right-4'); // top-6 (24px) alinha o centro do botão (h-12) com o cabeçalho (h-16 + mt-4)
+                    toggle.classList.add('fixed', 'top-6', 'right-4');
                     toggle.classList.remove('relative');
                     document.body.style.overflow = 'hidden';
                 } else {
