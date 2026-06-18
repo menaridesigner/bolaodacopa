@@ -23,7 +23,7 @@ $ranking = Pontuacao::getRanking(50);
                 </thead>
                 <tbody class="text-white">
                     <?php foreach ($ranking as $index => $u): ?>
-                        <tr class="border-t border-white/5 hover:bg-white/5 transition">
+                        <tr class="border-t border-white/5 hover:bg-white/5 transition cursor-pointer" onclick="openUserModal(<?= $u['usuario_id'] ?>, '<?= htmlspecialchars($u['nome']) ?>')">
                             <td class="p-4 md:p-6 font-heading text-xl md:text-2xl font-bold">
                                 <?php if ($index === 0) echo '🥇'; elseif ($index === 1) echo '🥈'; elseif ($index === 2) echo '🥉'; else echo "#" . ($index + 1); ?>
                             </td>
