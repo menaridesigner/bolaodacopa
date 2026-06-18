@@ -48,7 +48,7 @@
         </form>
 
         <div class="text-center mt-6">
-            <a href="/" class="text-slate-500 hover:text-white transition">← Voltar para os jogos</a>
+            <a href="<?= $returnTo ?>" class="text-slate-500 hover:text-white transition">← Voltar para os jogos</a>
         </div>
     </div>
 </div>

@@ -31,6 +31,9 @@ class GameController {
         $stmt->execute([$user['id']]);
         $jogos = $stmt->fetchAll();
         
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $_SESSION['return_to'] = '/';
+
         View::render('user/home', [
             'user' => $user,
             'pontos' => $pontos,
@@ -62,6 +65,9 @@ class GameController {
             $jogosAgrupados[$chave][] = $j;
         }
         
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $_SESSION['return_to'] = '/jogos';
+
         View::render('user/jogos', [
             'jogosPorFase' => $jogosAgrupados,
             'title' => 'Todos os Jogos'
@@ -75,10 +81,15 @@ class GameController {
         if (!$jogo) { header('Location: /'); exit; }
         $palpite = \App\Models\Palpite::find($user['id'], (int)$jogoId);
         $podePalpitar = \App\Services\PalpiteService::podePalpitar((int)$jogoId);
+        
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $returnTo = $_SESSION['return_to'] ?? '/';
+
         View::render('user/palpite', [
             'jogo' => $jogo,
             'palpite' => $palpite,
             'podePalpitar' => $podePalpitar,
+            'returnTo' => $returnTo,
             'title' => 'Palpitar'
         ]);
     }
@@ -87,7 +98,10 @@ class GameController {
         $user = AuthMiddleware::handle();
         if (!\App\Services\PalpiteService::podePalpitar((int)$jogoId)) die("Prazo encerrado.");
         \App\Models\Palpite::save($user['id'], (int)$jogoId, (int)$_POST['gols_a'], (int)$_POST['gols_b']);
-        header('Location: /');
+        
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        $returnTo = $_SESSION['return_to'] ?? '/';
+        header('Location: ' . $returnTo);
         exit;
     }
 }
