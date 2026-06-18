@@ -19,11 +19,18 @@ class AdminGameController {
             JOIN selecoes s1 ON j.selecao_a_id = s1.id 
             JOIN selecoes s2 ON j.selecao_b_id = s2.id 
             JOIN fases f ON j.fase_id = f.id
-            ORDER BY j.data_hora ASC
+            ORDER BY f.ordem ASC, j.rodada ASC, j.data_hora ASC
         ");
+        $jogos = $stmt->fetchAll();
+
+        $jogosAgrupados = [];
+        foreach ($jogos as $j) {
+            $chave = $j['fase_nome'] . " - " . $j['rodada'] . "ª Rodada";
+            $jogosAgrupados[$chave][] = $j;
+        }
         
         View::render('admin/jogos/lista', [
-            'jogos' => $stmt->fetchAll(),
+            'jogosAgrupados' => $jogosAgrupados,
             'title' => 'Gerenciar Jogos - Admin'
         ]);
     }
