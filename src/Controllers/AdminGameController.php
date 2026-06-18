@@ -69,25 +69,35 @@ class AdminGameController {
         $status = $_POST['status'];
         $rodada = (int)$_POST['rodada'];
 
-        $stmt = $pdo->prepare("UPDATE jogos SET gols_a = ?, gols_b = ?, status = ?, rodada = ? WHERE id = ?");
-        $stmt->execute([$golsA, $golsB, $status, $rodada, (int)$id]);
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare("UPDATE jogos SET gols_a = ?, gols_b = ?, status = ?, rodada = ? WHERE id = ?");
+            $stmt->execute([$golsA, $golsB, $status, $rodada, (int)$id]);
 
-        // Se o jogo foi encerrado, processar pontuações
-        if ($status === 'encerrado' && $golsA !== null && $golsB !== null) {
-            $palpites = $pdo->prepare("SELECT * FROM palpites WHERE jogo_id = ? AND processado = FALSE");
-            $palpites->execute([(int)$id]);
+            // Se o jogo está encerrado, recalcular TODOS os palpites para este jogo
+            if ($status === 'encerrado' && $golsA !== null && $golsB !== null) {
+                $palpites = $pdo->prepare("SELECT id, usuario_id, gols_a, gols_b FROM palpites WHERE jogo_id = ?");
+                $palpites->execute([(int)$id]);
 
-            foreach ($palpites as $p) {
-                $pontos = CalculoPontuacaoService::calcular($golsA, $golsB, $p['gols_a'], $p['gols_b']);
-                
-                // Atualiza pontos do palpite
-                $updateP = $pdo->prepare("UPDATE palpites SET pontos_ganhos = ?, processado = TRUE WHERE id = ?");
-                $updateP->execute([$pontos, $p['id']]);
+                foreach ($palpites->fetchAll() as $p) {
+                    $pontos = CalculoPontuacaoService::calcular($golsA, $golsB, $p['gols_a'], $p['gols_b']);
+                    
+                    // Atualiza pontos do palpite
+                    $pdo->prepare("UPDATE palpites SET pontos_ganhos = ?, processado = TRUE WHERE id = ?")
+                        ->execute([$pontos, $p['id']]);
 
-                // Atualiza pontuação total do usuário (permitindo valores negativos)
-                $updateU = $pdo->prepare("UPDATE pontuacoes SET pts_resultados = pts_resultados + ? WHERE usuario_id = ?");
-                $updateU->execute([$pontos, $p['usuario_id']]);
+                    // Recalcula o total do usuário baseado na soma de todos os seus palpites processados
+                    $pdo->prepare("
+                        UPDATE pontuacoes 
+                        SET pts_resultados = (SELECT COALESCE(SUM(pontos_ganhos), 0) FROM palpites WHERE usuario_id = ? AND processado = TRUE)
+                        WHERE usuario_id = ?
+                    ")->execute([$p['usuario_id'], $p['usuario_id']]);
+                }
             }
+            
+            $pdo->commit();
+        } catch (\Exception $e) {
+            $pdo->rollBack();
         }
 
         header('Location: /admin/jogos');
