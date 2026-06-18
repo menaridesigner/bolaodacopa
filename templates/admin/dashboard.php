@@ -63,6 +63,24 @@
             </div>
         </div>
 
+        <!-- Top Ranking Geral -->
+        <div class="bg-[#162636] rounded-xl border border-white/5 shadow-lg overflow-hidden">
+            <div class="p-6 border-b border-white/10">
+                <h3 class="font-heading text-xl text-white uppercase tracking-wider">Top Ranking Geral</h3>
+            </div>
+            <div class="p-6 space-y-4">
+                <?php foreach ($topRanking as $idx => $r): ?>
+                    <div class="flex items-center justify-between py-2 border-b border-white/5 last:border-0 cursor-pointer hover:bg-white/5 transition px-2 rounded-sm" onclick="openUserModal(<?= $r['usuario_id'] ?>, '<?= htmlspecialchars($r['nome']) ?>')">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs opacity-50"><?= $idx + 1 ?>º</span>
+                            <span class="font-bold text-white"><?= htmlspecialchars($r['nome']) ?></span>
+                        </div>
+                        <div class="font-heading text-primary"><?= $r['total'] ?> pts</div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+
         <!-- Últimos Cadastros -->
         <div class="bg-[#162636] rounded-xl border border-white/5 shadow-lg overflow-hidden">
             <div class="p-6 border-b border-white/10">
@@ -87,24 +105,6 @@
                         <?php endforeach; ?>
                     </tbody>
                 </table>
-            </div>
-        </div>
-
-        <!-- Top Ranking Geral -->
-        <div class="bg-[#162636] rounded-xl border border-white/5 shadow-lg overflow-hidden">
-            <div class="p-6 border-b border-white/10">
-                <h3 class="font-heading text-xl text-white uppercase tracking-wider">Top Ranking Geral</h3>
-            </div>
-            <div class="p-6 space-y-4">
-                <?php foreach ($topRanking as $idx => $r): ?>
-                    <div class="flex items-center justify-between py-2 border-b border-white/5 last:border-0 cursor-pointer hover:bg-white/5 transition px-2 rounded-sm" onclick="openUserModal(<?= $r['usuario_id'] ?>, '<?= htmlspecialchars($r['nome']) ?>')">
-                        <div class="flex items-center gap-3">
-                            <span class="text-xs opacity-50"><?= $idx + 1 ?>º</span>
-                            <span class="font-bold text-white"><?= htmlspecialchars($r['nome']) ?></span>
-                        </div>
-                        <div class="font-heading text-primary"><?= $r['total'] ?> pts</div>
-                    </div>
-                <?php endforeach; ?>
             </div>
         </div>
 
