@@ -22,7 +22,7 @@ $ranking = Pontuacao::getRanking(100);
             </thead>
             <tbody class="text-white">
                 <?php foreach ($ranking as $index => $u): ?>
-                    <tr class="border-t border-white/5 hover:bg-white/5 transition">
+                    <tr class="border-t border-white/5 hover:bg-white/5 transition cursor-pointer" onclick="openUserModal(<?= $u['usuario_id'] ?>, '<?= htmlspecialchars($u['nome']) ?>')">
                         <td class="p-3 md:p-6 text-center">
                             <span class="font-heading text-lg md:text-2xl font-bold <?= $index < 3 ? 'text-secondary' : 'text-text-muted' ?>">
                                 #<?= $index + 1 ?>

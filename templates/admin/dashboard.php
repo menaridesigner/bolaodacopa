@@ -97,7 +97,7 @@
             </div>
             <div class="p-6 space-y-4">
                 <?php foreach ($topRanking as $idx => $r): ?>
-                    <div class="flex items-center justify-between py-2 border-b border-white/5 last:border-0">
+                    <div class="flex items-center justify-between py-2 border-b border-white/5 last:border-0 cursor-pointer hover:bg-white/5 transition px-2 rounded-sm" onclick="openUserModal(<?= $r['usuario_id'] ?>, '<?= htmlspecialchars($r['nome']) ?>')">
                         <div class="flex items-center gap-3">
                             <span class="text-xs opacity-50"><?= $idx + 1 ?>º</span>
                             <span class="font-bold text-white"><?= htmlspecialchars($r['nome']) ?></span>
